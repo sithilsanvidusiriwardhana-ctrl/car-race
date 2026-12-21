@@ -1,8 +1,13 @@
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
+#include <chrono>
 #include <thread>
+#include <conio.h>
+#include <algorithm>
+
 using namespace std;
+
 const int TrackLength = 100;
 const int screenWidth = 80;
 class player{
@@ -44,22 +49,35 @@ void displayWinner(const player& p1, const player& p2) {
     }
 }
 
+int select_speed(int speed ){
+     int key = _getch();
+     if(key == 0 || key == 224){
+        int arrow = _getch();
+        if(arrow == 72){
+            speed = min(speed + 1, 15);
+        }
+         else if (arrow == 80) {         // Down arrow
+            speed = max(speed - 1, 1);  // minimum speed: 1
+        }
+     }
+     return speed;
+}
+
 int main(){
     srand(time(0));
+    int speed = 5;
     player p1("Player 1", 'A', 0);
     player p2("Player 2", 'B', 0);
     string input;
  cout << "Race car(" << TrackLength <<"m) == \n\n"<< endl;
     p1.display();
     p2.display();
+    cout << "\nUse UP/DOWN arrows, then press an arrow to move." <<endl;
     startRace();
     while (!p1.hasFinished() && !p2.hasFinished()) {
-        cout << "\nPress Enter to move...";
-        if (!getline(cin, input)) break;
-
-        p1.move(5);               
-        p2.move(3 + rand() % 5);   
-
+         speed = select_speed(speed);
+         p1.move(speed);
+           p2.move(3 + rand() % 5);
         p1.display();
         p2.display();
     }
