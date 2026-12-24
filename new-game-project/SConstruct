@@ -1,0 +1,15 @@
+env = SConscript("cpp/godot-cpp/SConstruct", {"api_version": "4.8"})
+
+env.Append(CPPPATH=["src/"])
+
+sources = Glob("src/*.cpp")
+
+library = env.SharedLibrary(
+    target="bin/librace_extension{}{}".format(
+        env["suffix"],
+        env["SHLIBSUFFIX"],
+    ),
+    source=sources,
+)
+
+Default(library)
