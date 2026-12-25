@@ -2,18 +2,28 @@
 
 [ext_resource type="PackedScene" uid="uid://5hj0g2ph6thj" path="res://models/race_track.glb" id="1_1ehpn"]
 [ext_resource type="PackedScene" uid="uid://dn3soar18ni0f" path="res://models/blue_hatchback.glb" id="1_awnye"]
+[ext_resource type="Script" uid="uid://ba27sa137jhjv" path="res://new_script.gd" id="2_vhfhj"]
+[ext_resource type="Script" path="res://scenes/track_collision.gd" id="3_track_collision"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_awnye"]
 
 [sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_s8bmj"]
 data = PackedVector3Array(-0.5, 0.5, 0.5, 0.5, 0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5, 0.5, 0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5, -0.5, -0.5, 0.5, -0.5, 0.5, -0.5, -0.5, -0.5, 0.5, -0.5, -0.5, -0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5, 0.5, 0.5, -0.5, 0.5, -0.5, 0.5, 0.5, 0.5, -0.5, 0.5, -0.5, -0.5, 0.5, -0.5, 0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, -0.5, -0.5, -0.5, -0.5, 0.5, 0.5, -0.5, -0.5, 0.5, -0.5, -0.5, -0.5, 0.5, 0.5, 0.5, -0.5, 0.5, 0.5, 0.5, 0.5, -0.5, -0.5, 0.5, 0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5, -0.5, -0.5, 0.5, 0.5, -0.5, 0.5, -0.5, -0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5, -0.5, -0.5, -0.5, -0.5)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_1jc3w"]
+size = Vector3(1.6, 0.6, 3.4)
+
 [node name="race" type="Node3D" unique_id=1254906454]
 
 [node name="race_level" type="Node3D" parent="." unique_id=399483469]
 
-[node name="blue_hatchback" parent="race_level" unique_id=2008395740 instance=ExtResource("1_awnye")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.1185, -0.03798771, 9.168516)
+[node name="VehicleBody3D" type="VehicleBody3D" parent="race_level" unique_id=945441414]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -33.1185, -0.03798771, 9.168516)
+mass = 1000.0
+script = ExtResource("2_vhfhj")
+
+[node name="blue_hatchback" parent="race_level/VehicleBody3D" unique_id=2008395740 instance=ExtResource("1_awnye")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="race_level" unique_id=403438213]
 transform = Transform3D(0.8660254, 0.38302222, -0.32139382, 0, 0.64278764, 0.76604444, 0.5, -0.66341394, 0.5566704, 0, 0, 0)
@@ -30,6 +40,7 @@ transform = Transform3D(-0.74163437, 0.2720952, -0.61314166, 0.016969386, 0.9213
 
 [node name="race_track" parent="race_level/Node3D" unique_id=161051234 instance=ExtResource("1_1ehpn")]
 transform = Transform3D(0.16490336, 0.0010546721, -0.9863093, -0.00017391902, 0.99999946, 0.0010402332, 0.9863098, 0, 0.16490345, 0, 0, 0)
+script = ExtResource("3_track_collision")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="race_level/Node3D" unique_id=175351327]
 transform = Transform3D(1, 0, 0, 0, 1.0000001, 0, 0, 0, 0.99999994, 0, 0, 0)
@@ -39,3 +50,33 @@ mesh = SubResource("BoxMesh_awnye")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="race_level/Node3D/MeshInstance3D/StaticBody3D" unique_id=1981439200]
 shape = SubResource("ConcavePolygonShape3D_s8bmj")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="race_level/VehicleBody3D" unique_id=1373905617]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("BoxShape3D_1jc3w")
+
+[node name="FrontLeftWheel" type="VehicleWheel3D" parent="race_level/VehicleBody3D" unique_id=1732737649]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.77, 0.47, 1.35)
+wheel_radius = 0.27
+wheel_rest_length = 0.1
+use_as_traction = true
+use_as_steering = true
+
+[node name="FrontRightWheel" type="VehicleWheel3D" parent="race_level/VehicleBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.77, 0.47, 1.35)
+wheel_radius = 0.27
+wheel_rest_length = 0.1
+use_as_traction = true
+use_as_steering = true
+
+[node name="RearLeftWheel" type="VehicleWheel3D" parent="race_level/VehicleBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.77, 0.47, -1.35)
+wheel_radius = 0.27
+wheel_rest_length = 0.1
+use_as_traction = true
+
+[node name="RearRightWheel" type="VehicleWheel3D" parent="race_level/VehicleBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.77, 0.47, -1.35)
+wheel_radius = 0.27
+wheel_rest_length = 0.1
+use_as_traction = true
