@@ -5,7 +5,6 @@ extends VehicleBody3D
 @export var max_speed := 35.0
 @export var reverse_speed := 12.0
 @export var max_yaw_speed := 1.2
-@export var steering_limit := 0.45
 
 func _physics_process(delta: float) -> void:
 	var throttle := Input.get_action_strength("accelerate")
@@ -13,12 +12,14 @@ func _physics_process(delta: float) -> void:
 	var steering_input := Input.get_axis("steer_left", "steer_right")
 
 	# This car model faces the VehicleBody3D node's local +Z direction.
-	var forward := global_transform.basis.z.normalized()
+	var forward := global_transform.basis.z
+	forward.y = 0.0
+	forward = forward.normalized()
 	var forward_speed := linear_velocity.dot(forward)
 
 	engine_force = 0.0
 	brake = 0.0
-	steering = steering_input * steering_limit
+	steering = 0.0
 
 	if throttle > 0.0:
 		sleeping = false
@@ -29,9 +30,12 @@ func _physics_process(delta: float) -> void:
 		else:
 			forward_speed = maxf(forward_speed - braking * acceleration * delta, -reverse_speed)
 
-	linear_velocity += forward * (forward_speed - linear_velocity.dot(forward))
-
 	var speed_factor := clampf(absf(forward_speed) / 3.0, 0.0, 1.0)
-	var target_yaw_speed := -steering_input * signf(forward_speed) * max_yaw_speed * speed_factor
-	var new_yaw_speed := move_toward(angular_velocity.y, target_yaw_speed, 4.0 * delta)
-	angular_velocity = Vector3(angular_velocity.x, new_yaw_speed, angular_velocity.z)
+	var turn_rate := -steering_input * signf(forward_speed) * max_yaw_speed * speed_factor
+	global_rotation.y += turn_rate * delta
+
+	forward = global_transform.basis.z
+	forward.y = 0.0
+	forward = forward.normalized()
+	linear_velocity = Vector3(forward.x * forward_speed, linear_velocity.y, forward.z * forward_speed)
+	angular_velocity = Vector3.ZERO
