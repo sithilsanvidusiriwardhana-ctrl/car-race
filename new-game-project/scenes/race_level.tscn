@@ -59,6 +59,12 @@ wheel_rest_length = 0.1
 auto_translate_mode = 1
 transform = Transform3D(0.74163437, -0.27209517, 0.61314166, 0.016969386, 0.921357, 0.38834697, -0.6705897, -0.27760684, 0.6879273, 22.244625, 10.205067, 39.763714)
 
+[node name="Camera3D2" type="Camera3D" parent="race_level/VehicleBody3D" unique_id=527215842]
+transform = Transform3D(-0.9944144, -0.055732056, -0.08963627, -0.0733988, 0.9754119, 0.20780933, 0.07585038, 0.21322751, -0.9740543, -0.09567407, 1.8634853, 1.7820675)
+fov = 149.06248
+
+[node name="cameraswitch" type="Node" parent="race_level/VehicleBody3D" unique_id=1141172811]
+
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="race_level" unique_id=403438213]
 transform = Transform3D(0.8660254, 0.38302222, -0.32139382, 0, 0.64278764, 0.76604444, 0.5, -0.66341394, 0.5566704, 0, 0, 0)
 light_energy = 0.87

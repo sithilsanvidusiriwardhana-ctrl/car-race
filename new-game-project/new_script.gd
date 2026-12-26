@@ -6,6 +6,22 @@ extends VehicleBody3D
 @export var reverse_speed := 12.0
 @export var max_yaw_speed := 1.2
 
+@onready var camera_one: Camera3D = $Camera3D
+@onready var camera_two: Camera3D = $Camera3D2
+
+var using_second_camera := false
+
+func _ready() -> void:
+	camera_one.make_current()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_C:
+		using_second_camera = not using_second_camera
+		if using_second_camera:
+			camera_two.make_current()
+		else:
+			camera_one.make_current()
+
 func _physics_process(delta: float) -> void:
 	var throttle := Input.get_action_strength("accelerate")
 	var braking := Input.get_action_strength("brake")
