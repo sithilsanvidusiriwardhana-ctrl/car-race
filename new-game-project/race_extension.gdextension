@@ -1,0 +1,6 @@
+[configuration]
+entry_symbol = "race_extension_library_init"
+compatibility_minimum = "4.8"
+
+[libraries]
+windows.debug.x86_64 = "res://bin/librace_extension.windows.template_debug.x86_64.dll"
