@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://ca6ottifi320e" path="res://models/car_only.glb" id="3_1jc3w"]
 [ext_resource type="Script" uid="uid://b7koosn54d7ts" path="res://scenes/track_collision.gd" id="3_track_collision"]
 [ext_resource type="Script" uid="uid://dkupqlahhkf7j" path="res://scenes/ai_car_path.gd" id="4_ai_path"]
+[ext_resource type="Script" path="res://mobile_controls.gd" id="5_mobile_controls"]
 
 [sub_resource type="Curve3D" id="Curve3D_1jc3w"]
 closed = true
@@ -32,23 +33,31 @@ transform = Transform3D(0.16490336, 0.0010546721, -0.9863093, -0.00017391902, 0.
 curve = SubResource("Curve3D_1jc3w")
 
 [node name="PathFollow3D" type="PathFollow3D" parent="race_level/Path3D" unique_id=1187889214]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95, 0.02, 0)
+transform = Transform3D(-0.791909, 0, 0.61063915, 0, 1, 0, -0.61063915, 0, -0.791909, 85.601, 0.02, 32.068)
 script = ExtResource("4_ai_path")
 
 [node name="car_only" parent="race_level/Path3D/PathFollow3D" unique_id=1501946629 instance=ExtResource("3_1jc3w")]
 
-[node name="RaceUI" type="CanvasLayer" parent="race_level"]
+[node name="RaceUI" type="CanvasLayer" parent="race_level" unique_id=206426983]
 
-[node name="CountdownCenter" type="CenterContainer" parent="race_level/RaceUI"]
+[node name="CountdownCenter" type="CenterContainer" parent="race_level/RaceUI" unique_id=1049369125]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 9.0
+offset_top = -21.0
+offset_right = 9.0
+offset_bottom = -21.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="CountdownLabel" type="Label" parent="race_level/RaceUI/CountdownCenter"]
+[node name="CountdownLabel" type="Label" parent="race_level/RaceUI/CountdownCenter" unique_id=244869486]
+layout_mode = 2
 theme_override_font_sizes/font_size = 64
 text = "Press Enter to start"
+
+[node name="MobileControls" type="Node2D" parent="race_level/RaceUI"]
+script = ExtResource("5_mobile_controls")
 
 [node name="VehicleBody3D" type="VehicleBody3D" parent="race_level" unique_id=945441414]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -33.1185, -0.03798771, 9.168516)
