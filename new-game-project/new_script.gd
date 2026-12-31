@@ -5,14 +5,22 @@ extends VehicleBody3D
 @export var max_speed := 35.0
 @export var reverse_speed := 12.0
 @export var max_yaw_speed := 1.2
+@export var collision_sound_min_speed := 8.0
 
 @onready var camera_one: Camera3D = $Camera3D
 @onready var camera_two: Camera3D = $Camera3D2
+@onready var engine_audio: AudioStreamPlayer = $EngineAudio
+@onready var crash_audio: AudioStreamPlayer3D = $CrashAudio
 
 var using_second_camera := false
+var collision_sound_cooldown := 0.0
 
 func _ready() -> void:
 	camera_one.make_current()
+	var engine_stream := engine_audio.stream as AudioStreamWAV
+	engine_stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	engine_stream.loop_end = engine_stream.data.size() >> 1
+	body_entered.connect(_on_body_entered)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_C:
@@ -23,6 +31,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			camera_one.make_current()
 
 func _physics_process(delta: float) -> void:
+	collision_sound_cooldown = maxf(collision_sound_cooldown - delta, 0.0)
 	var throttle := Input.get_action_strength("accelerate")
 	var braking := Input.get_action_strength("brake")
 	var steering_input := Input.get_axis("steer_left", "steer_right")
@@ -55,3 +64,17 @@ func _physics_process(delta: float) -> void:
 	forward = forward.normalized()
 	linear_velocity = Vector3(forward.x * forward_speed, linear_velocity.y, forward.z * forward_speed)
 	angular_velocity = Vector3.ZERO
+	var engine_speed_factor := clampf(absf(forward_speed) / max_speed, 0.0, 1.0)
+	if absf(forward_speed) > 0.25:
+		if not engine_audio.playing:
+			engine_audio.play()
+		engine_audio.pitch_scale = lerpf(0.8, 1.65, engine_speed_factor)
+		engine_audio.volume_db = lerpf(-9.0, -2.0, engine_speed_factor)
+	elif engine_audio.playing:
+		engine_audio.stop()
+
+func _on_body_entered(_body: Node) -> void:
+	if collision_sound_cooldown > 0.0 or linear_velocity.length() < collision_sound_min_speed:
+		return
+	crash_audio.play()
+	collision_sound_cooldown = 0.7
