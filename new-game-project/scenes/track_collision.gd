@@ -21,5 +21,7 @@ func _ready() -> void:
 		body.global_transform = mesh_instance.global_transform
 
 		var collision := CollisionShape3D.new()
-		collision.shape = mesh_instance.mesh.create_trimesh_shape()
+		var mesh_shape := mesh_instance.mesh.create_trimesh_shape()
+		mesh_shape.backface_collision = true
+		collision.shape = mesh_shape
 		body.add_child(collision)

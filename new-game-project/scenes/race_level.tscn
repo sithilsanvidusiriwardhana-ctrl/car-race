@@ -6,7 +6,8 @@
 [ext_resource type="PackedScene" uid="uid://ca6ottifi320e" path="res://models/car_only.glb" id="3_1jc3w"]
 [ext_resource type="Script" uid="uid://b7koosn54d7ts" path="res://scenes/track_collision.gd" id="3_track_collision"]
 [ext_resource type="Script" uid="uid://dkupqlahhkf7j" path="res://scenes/ai_car_path.gd" id="4_ai_path"]
-[ext_resource type="Script" path="res://mobile_controls.gd" id="5_mobile_controls"]
+[ext_resource type="AudioStreamWAV" path="res://audio/engine_loop.wav" id="5_engine"]
+[ext_resource type="AudioStreamWAV" path="res://audio/crash.wav" id="6_crash"]
 
 [sub_resource type="Curve3D" id="Curve3D_1jc3w"]
 closed = true
@@ -62,10 +63,21 @@ script = ExtResource("5_mobile_controls")
 [node name="VehicleBody3D" type="VehicleBody3D" parent="race_level" unique_id=945441414]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -33.1185, -0.03798771, 9.168516)
 mass = 1000.0
+contact_monitor = true
+max_contacts_reported = 4
 script = ExtResource("2_vhfhj")
 
 [node name="blue_hatchback" parent="race_level/VehicleBody3D" unique_id=2008395740 instance=ExtResource("1_awnye")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="EngineAudio" type="AudioStreamPlayer" parent="race_level/VehicleBody3D"]
+stream = ExtResource("5_engine")
+volume_db = -60.0
+
+[node name="CrashAudio" type="AudioStreamPlayer3D" parent="race_level/VehicleBody3D"]
+stream = ExtResource("6_crash")
+unit_size = 12.0
+max_distance = 60.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="race_level/VehicleBody3D" unique_id=1373905617]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
