@@ -1,5 +1,8 @@
 extends VehicleBody3D
 
+const ENGINE_SILENT_DB := -60.0
+const ENGINE_VOLUME_FADE_SPEED := 75.0
+
 @export var acceleration := 12.0
 @export var brake_deceleration := 24.0
 @export var max_speed := 35.0
@@ -17,9 +20,7 @@ var collision_sound_cooldown := 0.0
 
 func _ready() -> void:
 	camera_one.make_current()
-	var engine_stream := engine_audio.stream as AudioStreamWAV
-	engine_stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	engine_stream.loop_end = engine_stream.data.size() >> 1
+	engine_audio.volume_db = ENGINE_SILENT_DB
 	body_entered.connect(_on_body_entered)
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -65,12 +66,21 @@ func _physics_process(delta: float) -> void:
 	linear_velocity = Vector3(forward.x * forward_speed, linear_velocity.y, forward.z * forward_speed)
 	angular_velocity = Vector3.ZERO
 	var engine_speed_factor := clampf(absf(forward_speed) / max_speed, 0.0, 1.0)
-	if absf(forward_speed) > 0.25:
+	var is_moving := absf(forward_speed) > 0.25
+	if is_moving:
 		if not engine_audio.playing:
 			engine_audio.play()
-		engine_audio.pitch_scale = lerpf(0.8, 1.65, engine_speed_factor)
-		engine_audio.volume_db = lerpf(-9.0, -2.0, engine_speed_factor)
-	elif engine_audio.playing:
+		var target_pitch := lerpf(0.8, 1.65, engine_speed_factor)
+		engine_audio.pitch_scale = move_toward(engine_audio.pitch_scale, target_pitch, 2.0 * delta)
+	var target_volume_db := ENGINE_SILENT_DB
+	if is_moving:
+		target_volume_db = lerpf(-15.0, -2.0, engine_speed_factor)
+	engine_audio.volume_db = move_toward(
+		engine_audio.volume_db,
+		target_volume_db,
+		ENGINE_VOLUME_FADE_SPEED * delta
+	)
+	if not is_moving and engine_audio.playing and engine_audio.volume_db <= ENGINE_SILENT_DB:
 		engine_audio.stop()
 
 func _on_body_entered(_body: Node) -> void:
